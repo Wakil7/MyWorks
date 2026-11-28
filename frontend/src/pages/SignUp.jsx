@@ -5,6 +5,7 @@ import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
 import axiosInstance from '../api/axiosInstance.js';
 import { useToast } from '../components/CustomToast';
+import GoogleSignIn from '../components/GoogleSignIn';
 
 export default function SignUp() {
 
@@ -127,6 +128,7 @@ export default function SignUp() {
                             </p>
 
                         </div>
+                        <GoogleSignIn/>
                     </div>
 
                 </div>

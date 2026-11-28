@@ -1,6 +1,7 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import GuestRoute from './components/GuestRoute.jsx';
 import Navbar from './components/Navbar.jsx';
 import SignUp from './pages/SignUp.jsx';
 import Login from './pages/Login.jsx';
@@ -22,9 +23,11 @@ function App() {
                         <Route path="/tasks/:listId" element={<Tasks />} />
                         <Route path="/profile" element={<Profile />} />
                     </Route>
-                    <Route path="/signup" element={<SignUp />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route element={<GuestRoute />}>
+                        <Route path="/signup" element={<SignUp />} />
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
+                    </Route>
                 </Routes>
             </BrowserRouter>
         </ToastProvider>

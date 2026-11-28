@@ -15,6 +15,7 @@ import App from './App.jsx'
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+// console.log(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
 function AuthInitializer({ children }) {
   const dispatch = useDispatch();

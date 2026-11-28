@@ -154,13 +154,18 @@ const googleLogin = async(req, res) => {
         });
 
         if (!user){
-            let nameArr = name.split();
+            console.log(name);
+            let nameArr = name.split(' ');
+            console.log(nameArr);
             let lastName = "";
             if (nameArr.length>1){
                 lastName = nameArr[nameArr.length-1];
             }
-            nameArr.pop()
+            console.log(lastName);
+            nameArr.pop();
+            console.log(nameArr);
             let firstName = nameArr.join(' ');
+            console.log(firstName);
             user = await User.create({
                 firstName,
                 lastName,
