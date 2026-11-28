@@ -31,6 +31,23 @@ const loginUser = createAsyncThunk(
     }
 );
 
+const loginGoogle = createAsyncThunk(
+    "auth/google",
+    async({credentialResponse}, {rejectWithValue})=>{
+        try{
+            const response = await axiosInstance.post('/user/auth/google', {
+                credential: credentialResponse.credential
+            });
+            return response.data;
+        }
+        catch (err){
+            return rejectWithValue(
+                err.response?.data?.message || "Login failed"
+            );
+        }
+    }
+);
+
 const updateProfile = createAsyncThunk(
     "auth/updateProfile",
     async ({firstName, lastName, bestFriendName}, {rejectWithValue}) => {
@@ -124,6 +141,28 @@ const authSlice = createSlice({
             state.error = action.payload;
         })
 
+        .addCase(loginGoogle.pending, (state)=>{
+            state.loading = true;
+            state.message = null;
+            state.error = null;
+        })
+
+        .addCase(loginGoogle.fulfilled, (state, action)=>{
+            state.user = {...state.user, ...action.payload.user};
+            state.isAuthenticated = true;
+            state.loading = false;
+            state.message = action.payload.message;
+            state.error = null;
+        })
+
+        .addCase(loginGoogle.rejected, (state, action)=>{
+            state.user = null;
+            state.isAuthenticated = false;
+            state.loading = false;
+            state.message = null;
+            state.error = action.payload;
+        })
+
         .addCase(updateProfile.pending, (state)=>{
             state.loading = true;
             state.message = null;
@@ -172,6 +211,7 @@ export const { clearAuthError } = authSlice.actions;
 export {
     getProfile,
     loginUser,
+    loginGoogle,
     logoutUser,
     updateProfile
 };

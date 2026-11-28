@@ -12,10 +12,14 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import App from './App.jsx'
 
-function AuthInitializer({children}) {
+import { GoogleOAuthProvider } from '@react-oauth/google';
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+function AuthInitializer({ children }) {
   const dispatch = useDispatch();
 
-  useEffect(()=>{
+  useEffect(() => {
     dispatch(getProfile());
   }, [dispatch]);
 
@@ -25,9 +29,11 @@ function AuthInitializer({children}) {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
+      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
         <AuthInitializer>
           <App />
         </AuthInitializer>
+      </GoogleOAuthProvider>
     </Provider>
   </StrictMode>,
 );

@@ -2,6 +2,10 @@ import User from '../models/User.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import cookieOptions from '../utils/cookieOptions.js';
+import { OAuth2Client } from 'google-auth-library';
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
 
 const registerUser = async (req, res) => {
     try {
@@ -112,6 +116,101 @@ const loginUser = async (req, res) => {
         })
     }
 };
+
+const googleLogin = async(req, res) => {
+    try{
+        const { credential } = req.body;
+
+        if (!credential){
+            return res.status(400).json({
+                success: false,
+                message: 'Google credential is required'
+            });
+        }
+
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+
+        const payload = ticket.getPayload();
+
+        const {
+            sub: googleId,
+            email,
+            email_verified,
+            name,
+            picture
+        } = payload;
+
+        if (!email || !email_verified){
+            return res.status(401).json({
+                message: 'Google email is not verified'
+            });
+        }
+
+        let user = await User.findOne({
+            email: email.toLowerCase()
+        });
+
+        if (!user){
+            let nameArr = name.split();
+            let lastName = "";
+            if (nameArr.length>1){
+                lastName = nameArr[nameArr.length-1];
+            }
+            nameArr.pop()
+            let firstName = nameArr.join(' ');
+            user = await User.create({
+                firstName,
+                lastName,
+                email: email.toLowerCase(),
+                googleId
+            });
+        }
+        else if (!user.googleId){
+            user.googleId = googleId;
+            await user.save();
+        }
+
+        const jwtPayload = {
+            id: user._id,
+            email: user.email
+        };
+
+        const token = jwt.sign(
+            jwtPayload,
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES_IN }
+        );
+
+        res.cookie("accessToken", token, {
+            ...cookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: 'Login successful',
+            user: {
+                userId: user._id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                bestFriendName: user.bestFriendName
+            }
+        });
+
+    }
+    catch (err){
+        console.log(err);
+        return res.status(500).json({
+            success: false,
+            message: 'Google authentication failed',
+            error: err.message,
+        })
+    }
+}
 
 const getProfile = async (req, res) => {
     try {
@@ -275,6 +374,7 @@ const changePassword = async (req, res) => {
 export {
     registerUser,
     loginUser,
+    googleLogin,
     getProfile,
     updateProfile,
     changePassword,

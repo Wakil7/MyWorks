@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginUser } from '../features/auth/authSlice.js';
 import { useNavigate, Link } from 'react-router-dom';
@@ -7,7 +7,10 @@ import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
 
+import GoogleSignIn from '../components/GoogleSignIn';
+
 import { useToast } from '../components/CustomToast';
+
 
 export default function Login() {
 
@@ -113,6 +116,8 @@ export default function Login() {
                                     Sign Up
                                 </Link>
                             </p>
+
+                            <GoogleSignIn/>
 
                         </div>
                     </div>

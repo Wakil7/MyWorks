@@ -9,19 +9,23 @@ const userSchema = new mongoose.Schema({
     },
     password:{
         type: String,
-        required: true
+        default: null,
     },
     firstName:{
         type: String,
         required: true
     },
     lastName: {
-        type: String
+        type: String,
     },
     bestFriendName:{
-        type: String,
-        required: true
+        type: String
     },
+    googleId: {
+        type: String,
+        sparse: true,
+        unique: true
+    }
 });
 
 const User = mongoose.model('User', userSchema);
